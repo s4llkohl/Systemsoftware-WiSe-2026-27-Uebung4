@@ -1,4 +1,4 @@
-public class Elf extends Thread {
+public class Elf extends Arbeiter {
 
     private String elfsName;
     private Bakery bakery;
@@ -15,9 +15,9 @@ public class Elf extends Thread {
     @Override
     public void run() {
         try {
-            for (int i = 0; i < 3; i++) {
+            while (aktiv) {
                 int version = rezeptbuch.readRecipe();
-                System.out.println(elfsName + " hat Rezept Version " + version + " gelesen und wartet");
+                Log.println(elfsName + " hat Rezept Version " + version + " gelesen und wartet");
                 bakery.bakeCookie(elfsName);
                 queue.putCookieOnStack("Keks von " + elfsName);
             }

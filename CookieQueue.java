@@ -13,20 +13,25 @@ public class CookieQueue {
     }
 
     public synchronized void putCookieOnStack(String keks) throws InterruptedException {
+        Statistik.wartenBeginnt(Statistik.QUEUE_VOLL);
         while (anzahl == kekse.length) {
-            System.out.println("Queue voll, " + keks + " wartet");
             wait();
         }
+        Statistik.wartenEndet(Statistik.QUEUE_VOLL);
+
         kekse[(anfang + anzahl) % kekse.length] = keks;
         anzahl++;
-        System.out.println(keks + " liegt in der Queue (" + anzahl + ")");
+        Log.println(keks + " liegt in der Queue (" + anzahl + ")");
         notifyAll();
     }
 
     public synchronized String[] takeCookieFromStack() throws InterruptedException {
+        Statistik.wartenBeginnt(Statistik.KEKSE);
         while (anzahl < 5) {
             wait();
         }
+        Statistik.wartenEndet(Statistik.KEKSE);
+
         String[] paket = new String[5];
         for (int i = 0; i < 5; i++) {
             paket[i] = kekse[anfang];
@@ -35,5 +40,9 @@ public class CookieQueue {
         }
         notifyAll();
         return paket;
+    }
+
+    public synchronized int getAnzahl() {
+        return anzahl;
     }
 }

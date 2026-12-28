@@ -1,37 +1,33 @@
+import java.util.Scanner;
+
 public class Main {
 
     public static void main(String[] args) {
-        int anzahlElfen = 5;
-        int anzahlGeraete = 2;
-        int anzahlDekorateure = 3;
+        Simulation sim = new Simulation();
 
-        Bakery bakery = new Bakery(anzahlGeraete);
-        CookieQueue queue = new CookieQueue(); // Standardgröße 50
-        Rezeptbuch rezeptbuch = new Rezeptbuch();
-        PaketLager lager = new PaketLager();
+        System.out.println("Befehle (mit Enter bestätigen):");
+        System.out.println("  e+ e-  Elfen        g+ g-  Backgeräte");
+        System.out.println("  p+ p-  Packer       d+ d-  Dekorateure (mindestens 3)");
+        System.out.println("  s  Statistik        l  Protokoll an/aus        x  Ende");
 
-        for (int i = 1; i <= anzahlElfen; i++) {
-            new Elf("Elf " + i, bakery, queue, rezeptbuch).start();
-        }
-        new Packer(queue, lager).start();
-        new ChefElf(rezeptbuch).start();
-
-        // Runder Tisch: ein Werkzeug zwischen je zwei Dekorateuren
-        Object[] werkzeuge = new Object[anzahlDekorateure];
-        for (int i = 0; i < anzahlDekorateure; i++) {
-            werkzeuge[i] = new Object();
-        }
-
-        for (int i = 0; i < anzahlDekorateure; i++) {
-            String name = "Dekorateur " + (i + 1);
-            Object links = werkzeuge[i];
-            Object rechts = werkzeuge[(i + 1) % anzahlDekorateure];
-
-            if (i == anzahlDekorateure - 1) {
-                new Decorator(name, lager, rechts, links).start(); // Letzter andersherum: kein Deadlock
-            } else {
-                new Decorator(name, lager, links, rechts).start();
+        Scanner scanner = new Scanner(System.in);
+        while (scanner.hasNextLine()) {
+            switch (scanner.nextLine().trim()) {
+                case "e+": sim.mehrElfen(); break;
+                case "e-": sim.wenigerElfen(); break;
+                case "g+": sim.mehrGeraete(); break;
+                case "g-": sim.wenigerGeraete(); break;
+                case "p+": sim.mehrPacker(); break;
+                case "p-": sim.wenigerPacker(); break;
+                case "d+": sim.mehrDekorateure(); break;
+                case "d-": sim.wenigerDekorateure(); break;
+                case "s": Statistik.ausgeben(); break;
+                case "l": Log.an = !Log.an; break;
+                case "x": System.exit(0);
+                default: System.out.println("Unbekannter Befehl");
             }
+            sim.status();
         }
+        System.exit(0);
     }
 }

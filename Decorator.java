@@ -1,28 +1,49 @@
-public class Decorator extends Thread {
+public class Decorator extends Arbeiter {
 
     private String name;
     private PaketLager lager;
-    private Object werkzeug1;
-    private Object werkzeug2;
+    private Werkzeug links;
+    private volatile Werkzeug rechts; // ändert sich, wenn ein Nachbar kommt oder geht
 
-    public Decorator(String name, PaketLager lager, Object werkzeug1, Object werkzeug2) {
+    public Decorator(String name, PaketLager lager, Werkzeug links, Werkzeug rechts) {
         this.name = name;
         this.lager = lager;
-        this.werkzeug1 = werkzeug1;
-        this.werkzeug2 = werkzeug2;
+        this.links = links;
+        this.rechts = rechts;
+    }
+
+    public Werkzeug getLinks() {
+        return links;
+    }
+
+    public void setRechts(Werkzeug rechts) {
+        this.rechts = rechts;
     }
 
     @Override
     public void run() {
         try {
-            while (true) {
+            while (aktiv) {
                 int paket = lager.takePaket();
-                System.out.println(name + " hat Paket " + paket + " und wartet auf Werkzeug");
-                synchronized (werkzeug1) {
-                    synchronized (werkzeug2) {
-                        System.out.println(name + " beschriftet Paket " + paket);
+                Log.println(name + " hat Paket " + paket + " und wartet auf Werkzeug");
+
+                // Immer zuerst das Werkzeug mit der kleineren Nummer: kein Deadlock
+                Werkzeug erstes = links;
+                Werkzeug zweites = rechts;
+                if (erstes.nummer > zweites.nummer) {
+                    Werkzeug tausch = erstes;
+                    erstes = zweites;
+                    zweites = tausch;
+                }
+
+                Statistik.wartenBeginnt(Statistik.WERKZEUG);
+                synchronized (erstes) {
+                    synchronized (zweites) {
+                        Statistik.wartenEndet(Statistik.WERKZEUG);
+                        Log.println(name + " beschriftet Paket " + paket);
                         Thread.sleep(2000);
-                        System.out.println(name + " ist fertig mit Paket " + paket);
+                        Log.println(name + " ist fertig mit Paket " + paket);
+                        Statistik.paketDekoriert();
                     }
                 }
             }

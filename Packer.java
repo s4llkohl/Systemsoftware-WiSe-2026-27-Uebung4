@@ -1,10 +1,11 @@
-public class Packer extends Thread {
+public class Packer extends Arbeiter {
 
+    private String name;
     private CookieQueue queue;
     private PaketLager lager;
-    private int pakete = 0;
 
-    public Packer(CookieQueue queue, PaketLager lager) {
+    public Packer(String name, CookieQueue queue, PaketLager lager) {
+        this.name = name;
         this.queue = queue;
         this.lager = lager;
     }
@@ -12,12 +13,13 @@ public class Packer extends Thread {
     @Override
     public void run() {
         try {
-            while (true) {
+            while (aktiv) {
                 String[] paket = queue.takeCookieFromStack();
-                pakete++;
-                System.out.println("Paket " + pakete + " verpackt: " + String.join(", ", paket));
-                lager.putPaket(pakete);
-                Thread.sleep(1000); // Verpacken dauert
+                int nummer = lager.neueNummer();
+                Log.println(name + " hat Paket " + nummer + " verpackt: " + String.join(", ", paket));
+                Statistik.kekseVerpackt();
+                lager.putPaket(nummer);
+                Thread.sleep(1000);
             }
         } catch (InterruptedException e) {
             e.printStackTrace();

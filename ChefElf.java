@@ -9,8 +9,8 @@ public class ChefElf extends Thread {
     @Override
     public void run() {
         try {
-            for (int i = 0; i < 3; i++) {
-                Thread.sleep(1000);
+            while (true) {
+                Thread.sleep(5000);
                 rezeptbuch.renewRecipe();
             }
         } catch (InterruptedException e) {

@@ -2,12 +2,18 @@ public class Rezeptbuch {
 
     private int version = 1;
     private int leser = 0;
+    private boolean chefWartet = false;
 
     public int readRecipe() throws InterruptedException {
+        Statistik.wartenBeginnt(Statistik.REZEPTBUCH);
         synchronized (this) {
+            while (chefWartet) {
+                wait();
+            }
             leser++;
-            System.out.println("Rezeptbuch wird gelesen (Leser: " + leser + ")");
+            Log.println("Rezeptbuch wird gelesen (Leser: " + leser + ")");
         }
+        Statistik.wartenEndet(Statistik.REZEPTBUCH);
 
         Thread.sleep(300);
 
@@ -19,13 +25,18 @@ public class Rezeptbuch {
     }
 
     public synchronized void renewRecipe() throws InterruptedException {
+        chefWartet = true;
+        Statistik.wartenBeginnt(Statistik.REZEPTBUCH);
         while (leser > 0) {
-            System.out.println("Chef-Elf wartet (Leser: " + leser + ")");
             wait();
         }
-        System.out.println("Chef-Elf ändert das Rezept");
+        Statistik.wartenEndet(Statistik.REZEPTBUCH);
+
+        Log.println("Chef-Elf ändert das Rezept");
         Thread.sleep(500);
         version++;
-        System.out.println("Neues Rezept: Version " + version);
+        Log.println("Neues Rezept: Version " + version);
+        chefWartet = false;
+        notifyAll();
     }
 }
